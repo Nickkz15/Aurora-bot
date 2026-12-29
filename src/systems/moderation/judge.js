@@ -123,9 +123,12 @@ export async function judgeMessage(client, message, options = {}) {
 
   const scanMode = String(moderation.scanMode || 'hybrid').toLowerCase();
   if (scanMode !== 'full') {
+    const userMentionIds = message.mentions?.users?.keys ? [...message.mentions.users.keys()] : [];
+    const memberMentionCount = userMentionIds.filter((id) => id !== client.user?.id).length;
+    const roleMentionCount = message.mentions?.roles?.size || 0;
     const local = localHeuristicCheck(content, {
-      memberMentionCount: message.mentions?.users?.size || 0,
-      anyMention: Boolean((message.mentions?.users?.size || 0) + (message.mentions?.roles?.size || 0))
+      memberMentionCount,
+      anyMention: memberMentionCount > 0 || roleMentionCount > 0
     });
     if (local?.decision === 'none') return local;
     if (scanMode === 'local') {
