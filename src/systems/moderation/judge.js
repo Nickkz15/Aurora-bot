@@ -139,7 +139,7 @@ export async function judgeMessage(client, message, options = {}) {
     return reviewJudgment('Canal #leis indisponível, vazio ou sem mensagens legíveis; punição automática bloqueada.', 'laws_unavailable');
   }
 
-  const lawsBlock = lawsCache.buildLawsContextBlock(content, 4);
+  const lawsBlock = lawsCache.buildLawsContextBlock(content, 3);
   const recentContext = options.recentContext || await collectRecentContext(message);
   const userPayload = buildModerationUserPayload({ content: content.slice(0, 1200), lawsBlock, recentContext });
 
