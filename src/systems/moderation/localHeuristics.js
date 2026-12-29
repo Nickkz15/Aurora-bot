@@ -1,68 +1,56 @@
 /**
- * Cheap local checks before spending AI tokens.
- * Returns null if no clear local decision (pass to AI), or a structured judgment.
+ * Local candidate filter. It never applies punishments.
+ * "none" skips the AI; "candidate" is escalated to the law-backed judge.
  */
-
-const SPAM_REPEAT_RE = /(.{12,})\1{3,}/i;
-const INVITE_RE = /(discord\.gg\/|discord(?:app)?\.com\/invite\/)[a-z0-9-]+/i;
+const SPAM_REPEAT_RE = /(.{8,})\1{2,}/iu;
 const MASS_MENTION_RE = /@(?:everyone|here)/i;
+const URL_RE = /https?:\/\/\S+|discord\.gg\/[a-z0-9-]+|discord(?:app)?\.com\/invite\/[a-z0-9-]+/i;
+const PROFANITY_OR_INSULT_RE =
+  /\b(?:porra|caralho|merda|bosta|puta|puto|foda-se|fodase|foder|pqp|vsf|fdp|filho da puta|arrombado|ot[aá]rio|idiota|imbecil|burro|retardado|desgra[cç]ado|lixo)\b/iu;
+const ADVERTISING_RE =
+  /\b(?:vendo|compro|compre|promo[cç][aã]o|cupom|desconto|meu canal|meu servidor|me segue|link na bio|divulga[cç][aã]o|publicidade|propaganda|an[uú]ncio|chama no privado|chama na dm)\b/i;
+const PERSONAL_QUESTION_RE =
+  /(?:quantos anos (?:voc[eê]|você|ele|ela|tem)|onde (?:voc[eê]|você) mora|qual (?:seu|teu) (?:telefone|n[uú]mero|endere[cç]o)|manda (?:uma )?foto|qual sua idade|voc[eê] namora|tem namorado|tem namorada)/i;
+const RULE_DISCUSSION_RE =
+  /\b(?:palavr[aã]o|spam|ofensa|ofender|cal[uú]nia|difama[cç][aã]o|inj[uú]ria|preconceito|desrespeito|ex[ií]lio|banimento|puni[cç][aã]o|infra[cç][aã]o|lei|artigo|proibido|proibida|divulga[cç][aã]o)\b/i;
+
+function result(decision, reason, evidence = '') {
+  return {
+    decision,
+    confidence: decision === 'none' ? 1 : 0,
+    evidence: String(evidence).slice(0, 180),
+    law_message_id: null,
+    law_excerpt: null,
+    punishment_type: null,
+    duration_minutes: null,
+    exile_kind: null,
+    reason_short: reason,
+    source: 'local_filter'
+  };
+}
 
 export function localHeuristicCheck(content, opts = {}) {
   const text = String(content || '').trim();
   if (!text || text.length < 2) {
-    return {
-      decision: 'none',
-      confidence: 1,
-      evidence: '',
-      law_message_id: null,
-      law_excerpt: null,
-      punishment_type: null,
-      duration_minutes: null,
-      exile_kind: null,
-      reason_short: 'Mensagem vazia ou irrelevante',
-      source: 'local'
-    };
+    return result('none', 'Mensagem vazia ou irrelevante');
   }
 
-  // Obvious invite spam (only if laws mention divulgacao — still prefer AI if ambiguous)
-  // We only auto-flag extreme mechanical patterns here; AI still decides law match unless scan mode is local-only.
+  const signals = [];
+  if (SPAM_REPEAT_RE.test(text)) signals.push('repetição mecânica');
+  if (MASS_MENTION_RE.test(text) || (opts.memberMentionCount || 0) >= 8) {
+    signals.push('menção em massa');
+  }
+  if (URL_RE.test(text)) signals.push('link ou convite');
+  if (PROFANITY_OR_INSULT_RE.test(text)) signals.push('possível palavrão ou ofensa');
+  if (ADVERTISING_RE.test(text)) signals.push('possível divulgação');
+  if (PERSONAL_QUESTION_RE.test(text)) signals.push('possível pergunta pessoal');
+  if (RULE_DISCUSSION_RE.test(text)) signals.push('termo relacionado às regras');
 
-  if (SPAM_REPEAT_RE.test(text) && text.length > 80) {
-    return {
-      decision: 'review',
-      confidence: 0.7,
-      evidence: text.slice(0, 120),
-      law_message_id: null,
-      law_excerpt: null,
-      punishment_type: null,
-      duration_minutes: null,
-      exile_kind: null,
-      reason_short: 'Padrão de spam/repetição extrema — revisar',
-      source: 'local'
-    };
+  if (!signals.length) {
+    return result('none', 'Nenhum sinal local de possível infração');
   }
 
-  if (MASS_MENTION_RE.test(text) && (opts.memberMentionCount || 0) > 15) {
-    return {
-      decision: 'review',
-      confidence: 0.75,
-      evidence: '@everyone/@here com muitas menções',
-      law_message_id: null,
-      law_excerpt: null,
-      punishment_type: null,
-      duration_minutes: null,
-      exile_kind: null,
-      reason_short: 'Menção em massa — revisar',
-      source: 'local'
-    };
-  }
-
-  // Invite alone is not auto-infraction — needs law context via AI
-  if (INVITE_RE.test(text)) {
-    return null; // escalate to AI with laws
-  }
-
-  return null; // no local decision
+  return result('candidate', 'Sinais para avaliação por IA: ' + signals.join(', '), text);
 }
 
 export default { localHeuristicCheck };
