@@ -112,7 +112,10 @@ export async function applyAutomaticPunishment(client, message, judgment) {
   const auditReason = `[Aurora auto] ${mapped.reason}`.slice(0, 500);
   let result = { applied: false };
 
-  // Claim the message only immediately before the Discord action. Failed actions are released below.
+  // Re-check and claim synchronously to prevent duplicate create/update handlers racing.
+  if (wasProcessed(message.id)) {
+    return { applied: false, reason: 'já processado' };
+  }
   markProcessed(message.id);
   try {
     if (mapped.action === 'ban') {
