@@ -123,7 +123,10 @@ export async function judgeMessage(client, message, options = {}) {
 
   const scanMode = String(moderation.scanMode || 'hybrid').toLowerCase();
   if (scanMode !== 'full') {
-    const local = localHeuristicCheck(content, { memberMentionCount: message.mentions?.users?.size || 0 });
+    const local = localHeuristicCheck(content, {
+      memberMentionCount: message.mentions?.users?.size || 0,
+      anyMention: Boolean((message.mentions?.users?.size || 0) + (message.mentions?.roles?.size || 0))
+    });
     if (local?.decision === 'none') return local;
     if (scanMode === 'local') {
       return reviewJudgment(local?.reason_short || 'Sinal local exige revisão; avaliação por IA desativada.', 'local_filter');
