@@ -77,7 +77,7 @@ export class LawsCache {
             id: message.id,
             authorId: message.author?.id || null,
             content: truncate(content, MAX_CONTENT_PER_MSG),
-            searchText: normalizeSearchText(content),
+            searchText: normalizeSearchText(truncate(content, MAX_CONTENT_PER_MSG)),
             createdTimestamp: message.createdTimestamp,
             editedTimestamp: message.editedTimestamp || null
           });
