@@ -10,6 +10,7 @@ import { CooldownMap, SlidingWindowRateLimit } from '../utils/rateLimit.js';
 import { splitMessage, truncate } from '../utils/messageUtils.js';
 import { logger } from '../utils/logger.js';
 import { serverInfo } from '../config/serverInfo.js';
+import { scanMessageForInfractions } from '../systems/moderation/scanner.js';
 
 const cooldown = new CooldownMap(settings.cooldownMs);
 const rateLimit = new SlidingWindowRateLimit(
@@ -68,6 +69,9 @@ function cleanUserContent(message, client) {
 
 export async function handleMessageCreate(message, client) {
   try {
+    // Justice system (non-blocking for conversation failures)
+    scanMessageForInfractions(client, message, false).catch(() => {});
+
     if (!shouldRespond(message, client)) return;
 
     const userKey = `${message.guildId}:${message.channelId}:${message.author.id}`;

@@ -11,6 +11,7 @@ import * as pingCmd from './commands/ping.js';
 import * as ajudaCmd from './commands/ajuda.js';
 import * as reportarCmd from './commands/reportar.js';
 import * as auroraCmd from './commands/aurora.js';
+import { allModCommands } from './commands/moderation/modCommands.js';
 
 import { handleMessageCreate } from './events/messageCreate.js';
 import { handleInteractionCreate } from './events/interactionCreate.js';
@@ -47,7 +48,7 @@ export function createClient() {
   });
 
   client.commands = new Collection();
-  const commandModules = [pingCmd, ajudaCmd, reportarCmd, auroraCmd];
+  const commandModules = [pingCmd, ajudaCmd, reportarCmd, auroraCmd, ...allModCommands];
   for (const mod of commandModules) {
     client.commands.set(mod.data.name, mod);
   }

@@ -32,7 +32,7 @@ export const env = {
   AI_PROVIDER: (process.env.AI_PROVIDER || 'gemini').toLowerCase(),
   AI_FALLBACK_PROVIDER: (process.env.AI_FALLBACK_PROVIDER || 'xai').toLowerCase(),
   GEMINI_API_KEY: process.env.GEMINI_API_KEY || '',
-  GEMINI_MODEL: process.env.GEMINI_MODEL || 'gemini-2.0-flash',
+  GEMINI_MODEL: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
   XAI_API_KEY: process.env.XAI_API_KEY || '',
   XAI_MODEL: process.env.XAI_MODEL || 'grok-3-mini',
 
@@ -77,6 +77,22 @@ export const env = {
   // Welcome
   WELCOME_ENABLED: parseBool(process.env.WELCOME_ENABLED, true),
   WELCOME_CHANNEL_ID: process.env.WELCOME_CHANNEL_ID || '',
+
+
+  // Moderation / Justice
+  LAWS_CHANNEL_ID: process.env.LAWS_CHANNEL_ID || '1488332016553300101',
+  EXILE_NOTICE_ROLE_ID: process.env.EXILE_NOTICE_ROLE_ID || '1574629452644614265',
+  MODERATION_ENABLED: parseBool(process.env.MODERATION_ENABLED, true),
+  MODERATION_AUTO_ACTIONS: parseBool(process.env.MODERATION_AUTO_ACTIONS, true),
+  MODERATION_SCAN_MODE: (process.env.MODERATION_SCAN_MODE || 'hybrid').toLowerCase(),
+  MODERATION_CONFIDENCE_THRESHOLD: parseNumber(process.env.MODERATION_CONFIDENCE_THRESHOLD, 0.95),
+  MODERATION_LOG_CHANNEL_ID: process.env.MODERATION_LOG_CHANNEL_ID || '',
+  MODERATION_ANNOUNCEMENT_CHANNEL_ID: process.env.MODERATION_ANNOUNCEMENT_CHANNEL_ID || '',
+  MODERATION_MONITORED_CHANNEL_IDS: parseIdList(process.env.MODERATION_MONITORED_CHANNEL_IDS),
+  REINVITE_CHANNEL_ID: process.env.REINVITE_CHANNEL_ID || '',
+  MODERATION_CONTEXT_MESSAGES: parseNumber(process.env.MODERATION_CONTEXT_MESSAGES, 3),
+  MODERATION_LAWS_CACHE_TTL_MS: parseNumber(process.env.MODERATION_LAWS_CACHE_TTL_MS, 300000),
+  MODERATION_MAX_QUEUE: parseNumber(process.env.MODERATION_MAX_QUEUE, 10),
 
   // Reports
   REPORT_CHANNEL_ID: process.env.REPORT_CHANNEL_ID || '',

@@ -11,6 +11,7 @@ import * as pingCmd from '../commands/ping.js';
 import * as ajudaCmd from '../commands/ajuda.js';
 import * as reportarCmd from '../commands/reportar.js';
 import * as auroraCmd from '../commands/aurora.js';
+import { allModCommands } from '../commands/moderation/modCommands.js';
 
 async function deploy() {
   try {
@@ -20,7 +21,7 @@ async function deploy() {
     process.exit(1);
   }
 
-  const body = [pingCmd.data, ajudaCmd.data, reportarCmd.data, auroraCmd.data].map((c) =>
+  const body = [pingCmd.data, ajudaCmd.data, reportarCmd.data, auroraCmd.data, ...allModCommands.map((c) => c.data)].map((c) =>
     c.toJSON()
   );
 
