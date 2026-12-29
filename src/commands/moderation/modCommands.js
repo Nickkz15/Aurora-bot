@@ -3,7 +3,7 @@ import {
   PermissionFlagsBits,
   ChannelType
 } from 'discord.js';
-import { settings } from '../../../../src/config/settings.js';
+import { settings } from '../../config/settings.js';
 import { botCanModerate, logManualAction } from '../../systems/moderation/executor.js';
 import { DISCORD_MAX_TIMEOUT_MS, formatDurationHuman } from '../../systems/moderation/punishmentMap.js';
 import { logger } from '../../utils/logger.js';
