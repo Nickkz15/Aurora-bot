@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feat/aurora-general-justice-context
+      - perf/aurora-token-latency-optimization
   pull_request:
     branches:
       - main
