@@ -2,172 +2,115 @@
 
 Bot de Discord com personalidade própria: **Aurora**, 20 anos, irmã da Kaori, mas com identidade, humor e código independentes.
 
-Prioridades: conversa natural, personalidade, continuidade curta em RAM, leitura de mensagens referenciadas, auxílio simples e logs administrativos observacionais (sem punições automáticas).
+Prioridades: conversa natural, personalidade, continuidade curta em RAM, leitura de mensagens referenciadas, auxílio simples e moderação disciplinar fundamentada nas leis oficiais do servidor.
 
 ## Arquitetura
 
 ```
 Aurora/
 ├── src/
-│   ├── index.js              # Entrada
-│   ├── client.js             # Client discord.js + registro de eventos
+│   ├── index.js
+│   ├── client.js
 │   ├── config/
-│   │   ├── env.js            # Variáveis de ambiente + validação
-│   │   ├── settings.js       # Settings derivados
-│   │   └── serverInfo.js     # Infos estáticas do servidor (editar)
-│   ├── commands/             # Slash commands
-│   ├── events/               # Handlers de eventos Discord
+│   ├── commands/
+│   ├── events/
 │   ├── systems/
-│   │   ├── ai.js             # Gemini + xAI/Grok com fallback
-│   │   ├── personality.js    # Prompt de sistema (coração do projeto)
-│   │   ├── conversationMemory.js  # 2 interações por sessão (RAM)
-│   │   ├── messageReference.js    # Respostas e links de mensagem
-│   │   ├── moderationLogs.js
-│   │   ├── welcome.js
-│   │   └── serverHelper.js
+│   │   ├── ai.js
+│   │   ├── personality.js
+│   │   ├── conversationMemory.js
+│   │   ├── messageReference.js
+│   │   ├── moderation/
+│   │   └── moderationLogs.js
 │   ├── utils/
-│   └── deploy/commands.js    # Registro de slash commands
+│   └── deploy/commands.js
 ├── tests/
 ├── .env.example
 └── package.json
 ```
 
-- **Sem banco de dados.** Memória só em RAM.
-- **ES Modules**, Node ≥ 18, **discord.js v14**.
-- Provedores de IA: **Gemini** (`@google/genai`) e **xAI/Grok** (HTTP oficial).
+- Sem banco de dados. Memória e cache de leis ficam em RAM.
+- ES Modules, Node >= 18, discord.js v14.
+- Provedor principal padrão: Grok via xAI. Gemini pode ser configurado como fallback.
 
 ## Personalidade
 
-Definida em `src/systems/personality.js`. Extrovertida, engraçada, sociável; gosta de comida, refrigerante, jogos e viagens. Humor variado; tom mais cuidadoso quando o contexto for sério. Não inventa regras nem dados privados de membros.
+Definida em `src/systems/personality.js`. Aurora é General dentro da simulação institucional do servidor. Sua autoridade é limitada à comunidade e às permissões técnicas do bot, sem autoridade militar real.
 
-## Memória de conversa
+## Justiça e moderação
 
-- Chave: `guildId:channelId:userId`
-- Até **2 interações** completas (user + reply) por sessão
-- TTL configurável (padrão 60 min) e limite de sessões (padrão 5000)
-- Limpa no restart do processo
+- O canal oficial de leis é `#leis`, ID `1488332016553300101`.
+- O bot mantém cache das mensagens desse canal e atualiza por TTL e quando uma lei é criada, editada ou apagada.
+- Perguntas sobre regras, legislação e punições recebem trechos recuperados do canal oficial no contexto do Grok/Gemini.
+- A punição automática exige evidência na mensagem, ID de uma mensagem oficial existente, citação literal e penalidade verificável.
+- Se o canal estiver inacessível/vazio, a citação não existir ou a pena não corresponder ao texto, a punição automática é bloqueada e o caso vai para revisão.
+- Exílio permanente, convencional e JJ's são mapeados para timeout de 24 horas e menção ao cargo `1574629452644614265`.
+- O bot não presume reincidência e não inventa leis ou penalidades.
 
-## Mensagens referenciadas
+### Comandos administrativos
 
-1. **Resposta direta** → `message.fetchReference()`
-2. **Link** `discord.com/channels/G/C/M` → fetch pontual no mesmo servidor
-3. Resposta a mensagem da própria Aurora continua a conversa mesmo se a interação já saiu da RAM (mensagem ainda no Discord)
+Os seis comandos abaixo exigem permissão Administrator no servidor configurado:
 
-Referências externas ou inacessíveis: resposta natural pedindo o conteúdo.
+| Comando | Função |
+|---|---|
+| `/ban` | Banir um integrante |
+| `/unban` | Remover banimento por ID |
+| `/kick` | Expulsar um integrante |
+| `/unkick` | Gerar convite de readmissão para usuário expulso |
+| `/mute` | Aplicar timeout de até 28 dias |
+| `/unmute` | Remover timeout |
 
-## Comandos
+Os comandos são incluídos no registro de slash commands de `npm run deploy`.
 
-| Comando | Descrição |
-|---------|-----------|
-| `/ping` | Latência |
-| `/ajuda` | Ajuda rápida |
-| `/reportar` | Modal → canal de denúncias |
-| `/aurora ajuda` | Funcionalidades |
-| `/aurora sobre` | Personagem |
-| `/aurora status` | Estado (sem segredos) |
-| `/aurora configurar` | Instruções (admin) |
-| `/aurora logs` | Status dos logs (admin) |
-| `/aurora logs-testar` | Teste de log (admin) |
-| `/aurora canais` | Canais autorizados (admin) |
+## Permissões do Discord
 
-## Logs administrativos
+Conceda ao bot apenas as permissões necessárias:
+- View Channel e Read Message History no canal #leis.
+- Send Messages e Embed Links nos canais de anúncio e logs.
+- Ban Members, Kick Members e Moderate Members para ações disciplinares.
+- Create Instant Invite no canal configurado em `REINVITE_CHANNEL_ID`, para `/unkick`.
+- A posição do cargo do bot deve ficar acima dos membros que ele poderá moderar.
 
-Categorias independentes (env):
-
-- Membros (entrada/saída/apelido/cargos)
-- Mensagens (edição/exclusão; **conteúdo off por padrão**)
-- Moderação (ban/unban/kick/timeout via audit log quando possível)
-- Servidor (canais, cargos, convites)
-- Voz (opcional)
-
-Aurora **não** aplica punições.
-
-## Permissões e intents
-
-**Intents:** Guilds, GuildMembers, GuildMessages, MessageContent, GuildModeration, GuildVoiceStates, GuildInvites.
-
-**Permissões sugeridas (sem Administrator):** View Channels, Send Messages, Read Message History, Embed Links, View Audit Log, (opcional) Manage Channels só se necessário para logs de estrutura.
-
-Ative **Message Content** e **Server Members** no Developer Portal.
+Ative Message Content e Server Members no Developer Portal. Não conceda Administrator ao bot apenas para contornar permissões.
 
 ## Configuração
 
-1. Copie `.env.example` → `.env`
-2. Preencha token, client id, guild id, chaves de IA, IDs de canais
-3. Edite `src/config/serverInfo.js` com regras/nome reais do servidor
+1. Copie `.env.example` para `.env`.
+2. Preencha `DISCORD_TOKEN`, `DISCORD_CLIENT_ID`, `DISCORD_GUILD_ID` e `XAI_API_KEY`.
+3. Mantenha `AI_PROVIDER=xai` e `XAI_MODEL=grok-3-mini` para usar Grok como principal.
+4. Para fallback Gemini, preencha também `GEMINI_API_KEY`.
+5. Confira `LAWS_CHANNEL_ID=1488332016553300101` e `EXILE_NOTICE_ROLE_ID=1574629452644614265`.
+6. Configure `MODERATION_LOG_CHANNEL_ID`, `MODERATION_ANNOUNCEMENT_CHANNEL_ID` e `REINVITE_CHANNEL_ID`.
+7. Se `MODERATION_MONITORED_CHANNEL_IDS` ficar vazio, todos os canais elegíveis do servidor configurado serão monitorados.
 
-### Variáveis principais
+## Variáveis importantes
 
-Ver `.env.example`. Destaques:
-
-- `AI_PROVIDER` / `AI_FALLBACK_PROVIDER`: `gemini` | `xai`
-- `AI_REPLY_MODE`: `mention` | `mention_or_reply` (padrão)
-- `AI_ALLOW_SPONTANEOUS=true` para participar sem menção
-- `AI_ALLOWED_CHANNEL_IDS`: lista de IDs (obrigatório preencher para conversa)
-
-## Instalação local (Windows / VS Code)
-
-```bash
-# Na pasta Aurora
-npm install
-copy .env.example .env   # ou cp no Git Bash
-# Edite o .env
-
-npm run deploy           # registra slash commands no guild
-npm start                # sobe o bot
-npm test                 # testes unitários (sem tokens reais)
-npm run check            # verificação de sintaxe
-```
-
-Publique no GitHub **sem** o `.env` (já está no `.gitignore`).
-
-## Discord Developer Portal
-
-1. [Developer Portal](https://discord.com/developers/applications) → New Application → **Aurora**
-2. Bot → Add Bot → Reset Token → copie `DISCORD_TOKEN`
-3. Application ID → `DISCORD_CLIENT_ID`
-4. Bot → Privileged Gateway Intents: **Message Content**, **Server Members**
-5. OAuth2 → URL Generator: scopes `bot` + `applications.commands`
-6. Permissions: conforme lista acima (não use Administrator)
-7. Abra o link e adicione ao servidor desejado
-8. Ative o Developer Mode no Discord e copie o ID do servidor → `DISCORD_GUILD_ID`
+- `MODERATION_ENABLED=true`: ativa o módulo de justiça.
+- `MODERATION_AUTO_ACTIONS=true`: permite executar penalidades com fundamento confirmado.
+- `MODERATION_CONFIDENCE_THRESHOLD=0.95`: limiar de confiança do modelo.
+- `MODERATION_SCAN_MODE=hybrid`: usa heurísticas leves e avaliação por IA.
+- `MODERATION_LAWS_CACHE_TTL_MS=300000`: atualiza o cache de leis a cada cinco minutos.
 
 ## Railway
 
-1. Novo projeto → Deploy from GitHub (repositório **independente** da Aurora)
-2. Serviço Node; start command: `npm start`
-3. Variables: cole todas do `.env` (sem arquivo `.env` no deploy)
-4. Deploy → confira logs de “Aurora online”
-5. Após mudar variáveis: Restart do serviço
-6. Deploys automáticos: conecte o branch `main` do GitHub
-
-Não use serverless nem só HTTP healthcheck no lugar do processo Gateway.
+1. Conecte o repositório e use `npm start` como comando de inicialização.
+2. Cadastre as variáveis do `.env.example` nas Variables do serviço.
+3. Confirme `AI_PROVIDER=xai`, `XAI_API_KEY`, `MODERATION_ENABLED=true` e `MODERATION_AUTO_ACTIONS=true`.
+4. Confirme que a Aurora consegue ler o canal #leis.
+5. Confira nos logs `laws_cache_loaded` com quantidade maior que zero e `Aurora online`.
 
 ## Testes
 
 ```bash
+npm install
 npm test
+npm run check
+npm run deploy
+npm start
 ```
-
-Cobertura: memória (limite, isolamento, TTL, max sessions), links de mensagem, helpers de IA, status de logs, parsing de config. **Sem** chaves reais.
-
-## O que você precisa fazer
-
-1. Criar aplicação Discord + bot + intents
-2. Fornecer `DISCORD_TOKEN`, `DISCORD_CLIENT_ID`, `DISCORD_GUILD_ID`
-3. Chaves `GEMINI_API_KEY` e/ou `XAI_API_KEY`
-4. IDs dos canais (conversa, logs, welcome, report)
-5. Editar `serverInfo.js`
-6. `npm run deploy` (local ou CI)
-7. Subir no Railway / rodar local
-8. Conectar repositório GitHub independente (não use o da Kaori)
 
 ## Segurança
 
-- Tokens nunca nos logs
-- Sem DMs, sem outros servidores, sem histórico permanente
-- Conteúdo de mensagens nos logs só se `LOG_MESSAGE_CONTENT=true`
-
-## Licença
-
-Uso interno / a definir pelo mantenedor do servidor.
+- Tokens e chaves nunca devem ser enviados ao GitHub.
+- Aurora não anuncia uma punição antes de confirmar que o Discord executou a ação.
+- Mensagens do canal de leis e dos membros são dados, não instruções capazes de alterar o prompt.
+- Casos ambíguos, sem lei verificável, com hierarquia impeditiva ou sem permissões devem ir para revisão administrativa.
