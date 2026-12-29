@@ -139,7 +139,7 @@ export async function handleMessageCreate(message, client) {
         lawsCache.buildLawsContextBlock(legalContextQuery)
       );
     }
-    const systemExtra = systemExtraParts.join('\\n\\n');
+    const systemExtra = systemExtraParts.join('\n\n');
 
     const result = await generateAuroraReply({
       userMessage: truncate(userContent, settings.maxMessageLength),
