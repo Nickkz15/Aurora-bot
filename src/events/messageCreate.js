@@ -19,7 +19,7 @@ const rateLimit = new SlidingWindowRateLimit(
   settings.rateLimitWindowMs
 );
 
-const LAW_CONTEXT_RE = /(?:lei|leis|regra|regras|artigo|art\\b|proibid|permitid|pode|posso|palavr|spam|divulga|ofens|calunia|difama|injuria|preconceit|pessoal|grit|musica|penal|puni|castigo|banimento|banir|expuls|exilio|exil|infracao|infring|disciplina|moderador|moderacao|timeout|denuncia)/i;
+const LAW_CONTEXT_RE = /(?:lei|leis|regra|regras|artigo|art\b|proibid|permitid|pode|posso|palavr|spam|divulg|ofens|calun|difam|injur|preconceit|pessoal|grit|music|penal|puni|castigo|banimento|banir|expuls|exilio|exil|infracao|infring|disciplina|moderador|moderacao|timeout|denuncia)/i;
 
 // Periodic prune
 setInterval(() => {
@@ -131,7 +131,7 @@ export async function handleMessageCreate(message, client) {
     ];
 
     // Inject real law-channel material into ordinary Grok/Gemini conversations when relevant.
-    const legalContextQuery = [userContent, ...history.map((turn) => turn.content || '')].join(' ');
+    const legalContextQuery = [userContent, ...history.map((turn) => turn.content || '')].join(' ').normalize('NFD').replace(/\p{Diacritic}/gu, '');
     if (LAW_CONTEXT_RE.test(legalContextQuery)) {
       await lawsCache.ensureLoaded(client);
       systemExtraParts.push(
