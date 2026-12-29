@@ -40,6 +40,7 @@ Definida em `src/systems/personality.js`. Aurora é General dentro da simulaçã
 
 - O canal oficial de leis é `#leis`, ID `1488332016553300101`.
 - O bot mantém cache das mensagens desse canal e atualiza por TTL e quando uma lei é criada, editada ou apagada.
+- No modo padrão `hybrid`, uma triagem local identifica mensagens com sinais de possível infração. Mensagens comuns sem esses sinais são ignoradas pelo módulo disciplinar sem chamada ao Grok/Gemini; candidatos seguem para IA e validação legal. A triagem local nunca pune.
 - Perguntas sobre regras, legislação e punições recebem trechos recuperados do canal oficial no contexto do Grok/Gemini.
 - A punição automática exige evidência na mensagem, ID de uma mensagem oficial existente, citação literal e penalidade verificável.
 - Se o canal estiver inacessível/vazio, a citação não existir ou a pena não corresponder ao texto, a punição automática é bloqueada e o caso vai para revisão.
@@ -76,7 +77,7 @@ Ative Message Content e Server Members no Developer Portal. Não conceda Adminis
 
 1. Copie `.env.example` para `.env`.
 2. Preencha `DISCORD_TOKEN`, `DISCORD_CLIENT_ID`, `DISCORD_GUILD_ID` e `XAI_API_KEY`.
-3. Mantenha `AI_PROVIDER=xai` e `XAI_MODEL=grok-3-mini` para usar Grok como principal.
+3. Mantenha `AI_PROVIDER=xai` e `XAI_MODEL=grok-3-mini` para usar Grok como principal. No Railway, revise também as variáveis de contexto, tokens e retries se já estiverem definidas, pois variáveis existentes prevalecem sobre os padrões do código.
 4. Para fallback Gemini, preencha também `GEMINI_API_KEY`.
 5. Confira `LAWS_CHANNEL_ID=1488332016553300101` e `EXILE_NOTICE_ROLE_ID=1574629452644614265`.
 6. Configure `MODERATION_LOG_CHANNEL_ID`, `MODERATION_ANNOUNCEMENT_CHANNEL_ID` e `REINVITE_CHANNEL_ID`.
@@ -87,7 +88,13 @@ Ative Message Content e Server Members no Developer Portal. Não conceda Adminis
 - `MODERATION_ENABLED=true`: ativa o módulo de justiça.
 - `MODERATION_AUTO_ACTIONS=true`: permite executar penalidades com fundamento confirmado.
 - `MODERATION_CONFIDENCE_THRESHOLD=0.95`: limiar de confiança do modelo.
-- `MODERATION_SCAN_MODE=hybrid`: usa heurísticas leves e avaliação por IA.
+- `MODERATION_SCAN_MODE=hybrid`: triagem local + IA apenas para candidatos (padrão recomendado).
+- `MODERATION_SCAN_MODE=full`: avalia todas as mensagens por IA; maior cobertura, mas maior custo e latência.
+- `MODERATION_SCAN_MODE=local`: não chama IA; candidatos ficam apenas para revisão humana, sem punição automática.
+- `MAX_CONTEXT_CHARS=3000`: limita histórico e mensagens referenciadas enviados ao modelo.
+- `MAX_OUTPUT_TOKENS=240`: limite padrão para respostas curtas; pedidos detalhados recebem orçamento maior automaticamente.
+- `MAX_AI_RETRIES=0`: evita uma segunda tentativa lenta antes do fallback.
+- `MODERATION_CONTEXT_MESSAGES=2`: limita o contexto adicional da análise a duas mensagens.
 - `MODERATION_LAWS_CACHE_TTL_MS=300000`: atualiza o cache de leis a cada cinco minutos.
 
 ## Railway
