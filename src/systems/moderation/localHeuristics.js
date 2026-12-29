@@ -10,7 +10,9 @@ const PROFANITY_OR_INSULT_RE =
 const ADVERTISING_RE =
   /\b(?:vendo|compro|compre|promo[cç][aã]o|cupom|desconto|meu canal|meu servidor|me segue|link na bio|divulga[cç][aã]o|publicidade|propaganda|an[uú]ncio|chama no privado|chama na dm)\b/i;
 const PERSONAL_QUESTION_RE =
-  /(?:quantos anos (?:voc[eê]|você|ele|ela|tem)|onde (?:voc[eê]|você) mora|qual (?:seu|teu) (?:telefone|n[uú]mero|endere[cç]o)|manda (?:uma )?foto|qual sua idade|voc[eê] namora|tem namorado|tem namorada)/i;
+  /(?:quantos anos|onde (?:voc[eê]|você) (?:mora|vive|estuda|trabalha)|qual (?:seu|teu) (?:telefone|n[uú]mero|endere[cç]o|instagram|whatsapp|escola)|manda (?:uma )?foto|qual sua idade|com quem voc[eê] mora|voc[eê] namora|tem namorado|tem namorada)/i;
+const RESTRICTED_TAG_RE =
+  /(?:marc(?:ar|a[cç][aã]o)|tag(?:ue|ear|ando)?).{0,35}\\b(?:presidente|vice|oficial|alto comando)\\b|\\b(?:presidente|vice|oficial|alto comando)\\b.{0,35}(?:marc|tag)/i;
 const RULE_DISCUSSION_RE =
   /\b(?:palavr[aã]o|spam|ofensa|ofender|cal[uú]nia|difama[cç][aã]o|inj[uú]ria|preconceito|desrespeito|ex[ií]lio|banimento|puni[cç][aã]o|infra[cç][aã]o|lei|artigo|proibido|proibida|divulga[cç][aã]o)\b/i;
 
@@ -44,6 +46,7 @@ export function localHeuristicCheck(content, opts = {}) {
   if (PROFANITY_OR_INSULT_RE.test(text)) signals.push('possível palavrão ou ofensa');
   if (ADVERTISING_RE.test(text)) signals.push('possível divulgação');
   if (PERSONAL_QUESTION_RE.test(text)) signals.push('possível pergunta pessoal');
+  if (RESTRICTED_TAG_RE.test(text)) signals.push('possível marcação restrita');
   if (RULE_DISCUSSION_RE.test(text)) signals.push('termo relacionado às regras');
 
   if (!signals.length) {
