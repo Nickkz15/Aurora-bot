@@ -76,11 +76,12 @@ describe('localHeuristics', () => {
     assert.equal(j.decision, 'none');
   });
 
-  it('flags extreme repeat spam as review', () => {
+  it('sends extreme repeat spam to AI assessment', () => {
     const chunk = 'mensagemspam12';
     const text = chunk.repeat(5) + 'xxxx';
     const j = localHeuristicCheck(text);
-    assert.ok(j === null || j.decision === 'review');
+    assert.equal(j.decision, 'candidate');
+    assert.equal(j.punishment_type, null);
   });
 });
 
