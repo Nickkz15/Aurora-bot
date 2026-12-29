@@ -50,6 +50,22 @@ export const settings = {
     }
   },
 
+  moderation: {
+    enabled: env.MODERATION_ENABLED,
+    autoActions: env.MODERATION_AUTO_ACTIONS,
+    scanMode: env.MODERATION_SCAN_MODE,
+    confidenceThreshold: env.MODERATION_CONFIDENCE_THRESHOLD,
+    lawsChannelId: env.LAWS_CHANNEL_ID,
+    exileNoticeRoleId: env.EXILE_NOTICE_ROLE_ID,
+    logChannelId: env.MODERATION_LOG_CHANNEL_ID,
+    announcementChannelId: env.MODERATION_ANNOUNCEMENT_CHANNEL_ID,
+    monitoredChannelIds: env.MODERATION_MONITORED_CHANNEL_IDS,
+    reinviteChannelId: env.REINVITE_CHANNEL_ID,
+    contextMessages: env.MODERATION_CONTEXT_MESSAGES,
+    lawsCacheTtlMs: env.MODERATION_LAWS_CACHE_TTL_MS,
+    maxQueue: env.MODERATION_MAX_QUEUE
+  },
+
   welcome: {
     enabled: env.WELCOME_ENABLED,
     channelId: env.WELCOME_CHANNEL_ID
