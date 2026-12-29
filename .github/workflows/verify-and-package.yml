@@ -1,0 +1,58 @@
+name: Verify Aurora and package changed files
+
+on:
+  push:
+    branches:
+      - feat/aurora-general-justice-context
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  verify-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run test suite
+        run: npm test
+
+      - name: Check JavaScript syntax
+        run: npm run check
+
+      - name: Package only corrected and new project files
+        shell: bash
+        run: |
+          git fetch origin main
+          mapfile -t FILES < <(git diff --name-only origin/main...HEAD | grep -Ev '^\.github/' || true)
+          mkdir -p /tmp/aurora-package
+          for file in "${FILES[@]}"; do
+            [ -f "$file" ] || continue
+            mkdir -p "/tmp/aurora-package/$(dirname "$file")"
+            cp "$file" "/tmp/aurora-package/$file"
+          done
+          cd /tmp/aurora-package
+          zip -qr "$GITHUB_WORKSPACE/aurora-general-justice-files.zip" .
+
+      - name: Upload ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurora-general-justice-files
+          path: aurora-general-justice-files.zip
+          if-no-files-found: error
+          retention-days: 7

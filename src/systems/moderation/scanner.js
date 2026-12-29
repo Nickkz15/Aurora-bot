@@ -39,16 +39,17 @@ export async function scanMessageForInfractions(client, message, isEdit = false)
 
     if (!message.guild) return;
     if (settings.guildId && message.guildId !== settings.guildId) return;
-    if (message.author?.bot) return;
-    if (message.author?.id === client.user?.id) return;
-    if (!message.content?.trim()) return;
-    if (wasProcessed(message.id) && !isEdit) return;
 
-    // Laws channel: only refresh cache, do not judge as chat
+    // Law-channel updates must be ingested even when staff publish them through a bot/webhook.
     if (message.channelId === mod.lawsChannelId) {
       await lawsCache.handleLawsChannelEvent(client, message);
       return;
     }
+
+    if (message.author?.bot) return;
+    if (message.author?.id === client.user?.id) return;
+    if (!message.content?.trim()) return;
+    if (wasProcessed(message.id) && !isEdit) return;
 
     if (!isMonitoredChannel(message.channelId)) return;
 

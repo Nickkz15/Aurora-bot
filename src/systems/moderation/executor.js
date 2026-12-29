@@ -6,7 +6,7 @@ import {
   buildPunishmentMessage,
   formatDurationHuman
 } from './punishmentMap.js';
-import { markProcessed, wasProcessed } from './processedGuard.js';
+import { markProcessed, unmarkProcessed, wasProcessed } from './processedGuard.js';
 
 
 function botCanModerate(guild, targetMember, me) {
@@ -82,7 +82,6 @@ export async function applyAutomaticPunishment(client, message, judgment) {
   if (wasProcessed(message.id)) {
     return { applied: false, reason: 'já processado' };
   }
-  markProcessed(message.id);
 
   const mapped = mapJudgmentToAction(judgment);
   if (!mapped || mapped.action === 'review') {
@@ -113,6 +112,11 @@ export async function applyAutomaticPunishment(client, message, judgment) {
   const auditReason = `[Aurora auto] ${mapped.reason}`.slice(0, 500);
   let result = { applied: false };
 
+  // Re-check and claim synchronously to prevent duplicate create/update handlers racing.
+  if (wasProcessed(message.id)) {
+    return { applied: false, reason: 'já processado' };
+  }
+  markProcessed(message.id);
   try {
     if (mapped.action === 'ban') {
       if (!me.permissions.has(PermissionFlagsBits.BanMembers)) {
@@ -139,6 +143,7 @@ export async function applyAutomaticPunishment(client, message, judgment) {
       };
     }
   } catch (err) {
+    unmarkProcessed(message.id);
     logger.error('auto_punish_failed', { error: err.message });
     await sendModLog(client, {
       title: 'Falha ao aplicar punição automática',
@@ -163,6 +168,11 @@ export async function applyAutomaticPunishment(client, message, judgment) {
   });
 
   if (announceText) {
+    // A member removed by kick/ban may no longer be able to read the channel announcement.
+    if (mapped.action === 'ban' || mapped.action === 'kick') {
+      await message.author.send({ content: announceText }).catch(() => null);
+    }
+
     const allowedMentions = {
       users: [message.author.id],
       roles: mapped.announceExile && settings.moderation?.exileNoticeRoleId
