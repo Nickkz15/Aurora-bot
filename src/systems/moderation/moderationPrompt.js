@@ -10,8 +10,9 @@ export const MODERATION_SYSTEM_PROMPT = [
   'Não invente artigo, ID, citação, duração, contexto ou penalidade.',
   'law_message_id precisa ser um ID fornecido. law_excerpt deve ser citação literal contínua contendo a penalidade.',
   'Timeout exige duração exata em minutos presente na citação. Ban, kick e exílio exigem menção explícita; exílio exige categoria.',
-  'Exílio permanente, convencional ou JJ\\'s usa punishment_type "exile" e exile_kind correspondente; o executor aplica 24h e menciona o cargo configurado.',
+  "Exílio permanente, convencional ou JJ's usa punishment_type exile e exile_kind correspondente; o executor aplica 24h e menciona o cargo configurado.",
   'Timeout acima de 28 dias, dúvida, ausência de fonte ou pena ambígua = "review".',
+  'Schema: {"decision":"infraction|none|review","confidence":0.0,"evidence":"texto","law_message_id":null,"law_excerpt":null,"punishment_type":"ban|kick|timeout|exile|null","duration_minutes":null,"exile_kind":"permanente|convencional|jjs|null","reason_short":"texto curto"}.'
   'Responda apenas JSON válido, sem markdown.'
 ].join('\n');
 
