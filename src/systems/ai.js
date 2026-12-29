@@ -84,7 +84,38 @@ function buildContents(history, userMessage, referenceBlock) {
   return contents;
 }
 
-async function callGemini({ history, userMessage, referenceBlock, systemExtra }) {
+
+export function compactConversationContext(history = [], referenceBlock = '', maxChars = 3000) {
+  const budget = Math.max(600, Math.min(5000, Number(maxChars) || 3000));
+  const compactReference = truncate(String(referenceBlock || ''), Math.min(1400, Math.floor(budget * 0.45)));
+  let remaining = Math.max(0, budget - compactReference.length);
+  const compactHistory = [];
+
+  for (const turn of [...(history || []).slice(-4)].reverse()) {
+    if (remaining <= 24) break;
+    const content = truncate(String(turn.content || ''), Math.min(700, remaining - 24));
+    if (!content) continue;
+    compactHistory.unshift({
+      role: turn.role === 'assistant' ? 'assistant' : 'user',
+      content
+    });
+    remaining -= content.length + 24;
+  }
+
+  return { history: compactHistory, referenceBlock: compactReference };
+}
+
+const COMPLEX_REQUEST_RE = /(?:explica|explique|detalh|passo a passo|guia|analisa|an[aá]lise|compare|compara[cç][aã]o|resuma|resumo|lista|planej|como funciona|como fa[cç]o|por qu[eê]|qual a diferen[cç]a)/i;
+
+export function resolveOutputTokenLimit(userMessage) {
+  const configured = Number(settings.maxOutputTokens) || 240;
+  const base = Math.max(100, Math.min(700, configured));
+  return COMPLEX_REQUEST_RE.test(String(userMessage || ''))
+    ? Math.min(700, Math.max(base, 520))
+    : base;
+}
+
+async function callGemini({ history, userMessage, referenceBlock, systemExtra, maxOutputTokens }) {
   if (!geminiClient) {
     const err = new Error('gemini_not_configured');
     err.status = 401;
@@ -108,7 +139,7 @@ async function callGemini({ history, userMessage, referenceBlock, systemExtra })
           contents,
           config: {
             systemInstruction,
-            maxOutputTokens: settings.maxOutputTokens,
+            maxOutputTokens: maxOutputTokens || settings.maxOutputTokens,
             temperature: 0.95
           }
         }),
@@ -180,7 +211,7 @@ function extractGeminiText(response) {
   return null;
 }
 
-async function callXai({ history, userMessage, referenceBlock, systemExtra }) {
+async function callXai({ history, userMessage, referenceBlock, systemExtra, maxOutputTokens }) {
   if (!env.XAI_API_KEY) {
     const err = new Error('xai_not_configured');
     err.status = 401;
@@ -221,7 +252,7 @@ async function callXai({ history, userMessage, referenceBlock, systemExtra }) {
             model: settings.xaiModel,
             messages,
             temperature: 0.95,
-            max_tokens: settings.maxOutputTokens
+            max_tokens: maxOutputTokens || settings.maxOutputTokens
           })
         }),
         settings.aiTimeoutMs,
@@ -312,6 +343,8 @@ export async function generateAuroraReply({
   }
 
   const trimmedUser = truncate(String(userMessage || ''), settings.maxMessageLength);
+  const compactContext = compactConversationContext(history, referenceBlock, settings.maxContextChars);
+  const outputTokenBudget = resolveOutputTokenLimit(trimmedUser);
 
   return concurrent.run(async () => {
     let lastFail = null;
@@ -319,10 +352,11 @@ export async function generateAuroraReply({
       const fn = provider === 'xai' ? callXai : callGemini;
       try {
         const result = await fn({
-          history,
+          history: compactContext.history,
           userMessage: trimmedUser,
-          referenceBlock,
-          systemExtra
+          referenceBlock: compactContext.referenceBlock,
+          systemExtra,
+          maxOutputTokens: outputTokenBudget
         });
         if (result.ok && result.text) {
           return {
