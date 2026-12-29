@@ -48,7 +48,7 @@ export const env = {
   MAX_CONTEXT_CHARS: parseNumber(process.env.MAX_CONTEXT_CHARS, 3000),
   MAX_OUTPUT_TOKENS: parseNumber(process.env.MAX_OUTPUT_TOKENS, 240),
   MAX_CONCURRENT_REQUESTS: parseNumber(process.env.MAX_CONCURRENT_REQUESTS, 2),
-  AI_REQUEST_TIMEOUT_MS: parseNumber(process.env.AI_REQUEST_TIMEOUT_MS, 45000),
+  AI_REQUEST_TIMEOUT_MS: parseNumber(process.env.AI_REQUEST_TIMEOUT_MS, 30000),
   MAX_AI_RETRIES: parseNumber(process.env.MAX_AI_RETRIES, 0),
 
   LOG_MEMBERS_ENABLED: parseBool(process.env.LOG_MEMBERS_ENABLED, true),
