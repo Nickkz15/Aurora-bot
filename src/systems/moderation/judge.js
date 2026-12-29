@@ -28,7 +28,7 @@ function withTimeout(promise, ms) {
 function extractJson(text) {
   if (!text) return null;
   const raw = String(text).trim();
-  const fence = raw.match(/```(?:json)?\\s*([\\s\\S]*?)```/i);
+  const fence = raw.match(/```(?:json)?\s*([\s\S]*?)```/i);
   const body = fence ? fence[1].trim() : raw;
   const start = body.indexOf('{');
   const end = body.lastIndexOf('}');
