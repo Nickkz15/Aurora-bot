@@ -20,6 +20,11 @@ describe('local-first moderation filter', () => {
     }
   });
 
+  it('escalates mentions of other members but not plain chat', () => {
+    assert.equal(localHeuristicCheck('Oi!', { anyMention: false }).decision, 'none');
+    assert.equal(localHeuristicCheck('Oi!', { anyMention: true }).decision, 'candidate');
+  });
+
   it('never turns a local signal into a punishment', () => {
     const result = localHeuristicCheck('Você é um idiota');
     assert.equal(result.decision, 'candidate');
