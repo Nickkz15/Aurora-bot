@@ -125,7 +125,7 @@ export class LawsCache {
     if (!this.messages.length) return [];
 
     const scored = this.messages.map((message) => {
-      const content = (message.content || '').toLowerCase();
+      const content = (message.content || '').toLowerCase().normalize('NFD').replace(/\\p{M}/gu, '');
       let score = 0;
       for (const token of tokens) {
         if (content.includes(token)) score += 1;

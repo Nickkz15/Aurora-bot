@@ -19,7 +19,7 @@ const rateLimit = new SlidingWindowRateLimit(
   settings.rateLimitWindowMs
 );
 
-const LAW_CONTEXT_RE = /(?:lei|leis|regra|regras|artigo|art\b|proibid|permitid|penal|puni|castigo|banimento|banir|expuls|ex[ií]lio|exil|infra[cç][aã]o|infring|disciplina|moderador|modera[cç][aã]o|timeout|den[uú]ncia)/i;
+const LAW_CONTEXT_RE = /(?:lei|leis|regra|regras|artigo|art\\b|proibid|permitid|pode|posso|palavr|spam|divulga|ofens|calunia|difama|injuria|preconceit|pessoal|grit|musica|penal|puni|castigo|banimento|banir|expuls|exilio|exil|infracao|infring|disciplina|moderador|moderacao|timeout|denuncia)/i;
 
 // Periodic prune
 setInterval(() => {
