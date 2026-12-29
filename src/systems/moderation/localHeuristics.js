@@ -37,7 +37,7 @@ export function localHeuristicCheck(content, opts = {}) {
 
   const signals = [];
   if (SPAM_REPEAT_RE.test(text)) signals.push('repetição mecânica');
-  if (MASS_MENTION_RE.test(text) || (opts.memberMentionCount || 0) >= 8) {
+  if (MASS_MENTION_RE.test(text) || (opts.memberMentionCount || 0) >= 8 || opts.anyMention) {
     signals.push('menção em massa');
   }
   if (URL_RE.test(text)) signals.push('link ou convite');
