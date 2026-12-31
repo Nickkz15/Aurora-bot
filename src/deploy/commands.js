@@ -11,7 +11,13 @@ import * as pingCmd from '../commands/ping.js';
 import * as ajudaCmd from '../commands/ajuda.js';
 import * as reportarCmd from '../commands/reportar.js';
 import * as auroraCmd from '../commands/aurora.js';
-import { allModCommands } from '../commands/moderation/modCommands.js';
+import * as banCmd from '../commands/ban.js';
+import * as unbanCmd from '../commands/unban.js';
+import * as kickCmd from '../commands/kick.js';
+import * as unkickCmd from '../commands/unkick.js';
+import * as muteCmd from '../commands/mute.js';
+import * as unmuteCmd from '../commands/unmute.js';
+import * as felizanonovoCmd from '../commands/felizanonovo.js';
 
 async function deploy() {
   try {
@@ -21,7 +27,7 @@ async function deploy() {
     process.exit(1);
   }
 
-  const body = [pingCmd.data, ajudaCmd.data, reportarCmd.data, auroraCmd.data, ...allModCommands.map((c) => c.data)].map((c) =>
+  const body = [pingCmd.data, ajudaCmd.data, reportarCmd.data, auroraCmd.data, banCmd.data, unbanCmd.data, kickCmd.data, unkickCmd.data, muteCmd.data, unmuteCmd.data, felizanonovoCmd.data].map((c) =>
     c.toJSON()
   );
 
