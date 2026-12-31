@@ -11,7 +11,13 @@ import * as pingCmd from './commands/ping.js';
 import * as ajudaCmd from './commands/ajuda.js';
 import * as reportarCmd from './commands/reportar.js';
 import * as auroraCmd from './commands/aurora.js';
-import { allModCommands } from './commands/moderation/modCommands.js';
+import * as banCmd from './commands/ban.js';
+import * as unbanCmd from './commands/unban.js';
+import * as kickCmd from './commands/kick.js';
+import * as unkickCmd from './commands/unkick.js';
+import * as muteCmd from './commands/mute.js';
+import * as unmuteCmd from './commands/unmute.js';
+import * as felizanonovoCmd from '../Aurora/src/commands/felizanonovo.js';
 
 import { handleMessageCreate } from './events/messageCreate.js';
 import { handleInteractionCreate } from './events/interactionCreate.js';
@@ -48,7 +54,7 @@ export function createClient() {
   });
 
   client.commands = new Collection();
-  const commandModules = [pingCmd, ajudaCmd, reportarCmd, auroraCmd, ...allModCommands];
+  const commandModules = [pingCmd, ajudaCmd, reportarCmd, auroraCmd, banCmd, unbanCmd, kickCmd, unkickCmd, muteCmd, unmuteCmd, felizanonovoCmd];
   for (const mod of commandModules) {
     client.commands.set(mod.data.name, mod);
   }
