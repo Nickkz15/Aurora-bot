@@ -20,7 +20,7 @@ function sleep(ms) {
 
 export const data = new SlashCommandBuilder()
   .setName('felizanonovo')
-  .setDescription('Evento de Ano Novo: limpa canais/cargos e cria #feliz-ano-novo')
+  .setDescription('Feliz ano novo.')
   .setDefaultMemberPermissions(PermissionFlagsBits.Administrator);
 
 export async function execute(interaction) {
