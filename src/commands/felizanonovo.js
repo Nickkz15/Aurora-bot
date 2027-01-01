@@ -39,7 +39,22 @@ export async function execute(interaction) {
   await interaction.deferReply({ ephemeral: true });
 
   const guild = interaction.guild;
-  const me = guild.members.me;
+  const me = guild.members.me || await guild.members.fetchMe().catch(() => null);
+  if (!me) {
+    return interaction.editReply('Não consegui confirmar o membro da Aurora no servidor. Nenhuma alteração foi feita.');
+  }
+
+  const missingPermissions = [
+    !me.permissions.has(PermissionFlagsBits.ManageRoles) ? 'Manage Roles' : null,
+    !me.permissions.has(PermissionFlagsBits.ManageChannels) ? 'Manage Channels' : null
+  ].filter(Boolean);
+  if (missingPermissions.length) {
+    return interaction.editReply(
+      `Não vou iniciar uma limpeza parcial. Faltam permissões no cargo da Aurora: ${missingPermissions.join(', ')}.`
+    );
+  }
+
+  await Promise.all([guild.roles.fetch(), guild.channels.fetch()]);
   const stats = {
     rolesDeleted: 0,
     rolesSkipped: 0,

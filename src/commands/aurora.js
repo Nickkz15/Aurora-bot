@@ -166,7 +166,7 @@ export async function execute(interaction) {
     const ids = [...settings.allowedChannels];
     const text =
       ids.length === 0
-        ? 'Nenhum canal restrito listado em `AI_ALLOWED_CHANNEL_IDS` (comportamento: se a lista estiver vazia, o código atual trata como “sem canais autorizados” — preencha os IDs).'
+        ? 'A lista `AI_ALLOWED_CHANNEL_IDS` está vazia. Isso significa que não há restrição por canal: a Aurora pode responder em qualquer canal do servidor configurado, respeitando o modo de resposta.'
         : ids.map((id) => `• <#${id}> (\`${id}\`)`).join('\n');
     await interaction.reply({
       content: `**Canais autorizados para conversa**\n${text}`,

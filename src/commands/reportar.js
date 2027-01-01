@@ -28,7 +28,7 @@ export async function execute(interaction) {
     .setLabel('Detalhes')
     .setStyle(TextInputStyle.Paragraph)
     .setRequired(true)
-    .setMaxLength(1500);
+    .setMaxLength(1000);
 
   modal.addComponents(
     new ActionRowBuilder().addComponents(subject),
