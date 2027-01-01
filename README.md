@@ -60,7 +60,7 @@ Os seis comandos abaixo exigem permissão Administrator no servidor configurado:
 | `/mute` | Aplicar timeout de até 28 dias |
 | `/unmute` | Remover timeout |
 
-Os comandos são incluídos no registro de slash commands de `npm run deploy`.
+A lista de comandos tem uma única fonte (`src/commands/registry.js`), usada pelo cliente e pela publicação no Discord. A inicialização (`npm start`, inclusive na Railway) sincroniza automaticamente os slash commands do servidor configurado e confirma a resposta da API. `npm run deploy` continua disponível para sincronização manual.
 
 ## Permissões do Discord
 
@@ -99,11 +99,11 @@ Ative Message Content e Server Members no Developer Portal. Não conceda Adminis
 
 ## Railway
 
-1. Conecte o repositório e use `npm start` como comando de inicialização.
+1. Conecte o repositório e use `npm start` como comando de inicialização. A cada boot, a Aurora publica e verifica os slash commands no servidor definido em `DISCORD_GUILD_ID`.
 2. Cadastre as variáveis do `.env.example` nas Variables do serviço.
 3. Confirme `AI_PROVIDER=xai`, `XAI_API_KEY`, `MODERATION_ENABLED=true` e `MODERATION_AUTO_ACTIONS=true`.
 4. Confirme que a Aurora consegue ler o canal #leis.
-5. Confira nos logs `laws_cache_loaded` com quantidade maior que zero e `Aurora online`.
+5. Confira nos logs `guild_commands_synced` com os 11 comandos, `laws_cache_loaded` com quantidade maior que zero e `Aurora online`. Se a sincronização falhar, revise `DISCORD_CLIENT_ID`, `DISCORD_GUILD_ID`, o token da mesma aplicação e o escopo `applications.commands`.
 
 ## Testes
 

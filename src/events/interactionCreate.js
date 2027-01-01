@@ -11,7 +11,14 @@ export async function handleInteractionCreate(interaction, commands) {
     if (!interaction.isChatInputCommand()) return;
 
     const command = commands.get(interaction.commandName);
-    if (!command) return;
+    if (!command) {
+      logger.warn('unknown_slash_command', { command: interaction.commandName });
+      await interaction.reply({
+        content: 'Esse comando não está carregado nesta versão da Aurora. Peça à administração para sincronizar os comandos.',
+        ephemeral: true
+      });
+      return;
+    }
 
     await command.execute(interaction);
   } catch (err) {

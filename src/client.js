@@ -1,19 +1,8 @@
 import {
-  Client,
-  GatewayIntentBits,
-  Partials,
-  Collection,
-  Events
+  Client, GatewayIntentBits, Partials, Collection, Events
 } from 'discord.js';
 import { logger } from './utils/logger.js';
-
-import * as pingCmd from './commands/ping.js';
-import * as ajudaCmd from './commands/ajuda.js';
-import * as reportarCmd from './commands/reportar.js';
-import * as auroraCmd from './commands/aurora.js';
-import { allModCommands } from './commands/modCommands.js';
-import * as felizanonovoCmd from './commands/felizanonovo.js';
-
+import { validateCommandModules } from './commands/registry.js';
 import { handleMessageCreate } from './events/messageCreate.js';
 import { handleInteractionCreate } from './events/interactionCreate.js';
 import { handleGuildMemberAdd } from './events/guildMemberAdd.js';
@@ -25,44 +14,25 @@ import { handleVoiceStateUpdate } from './events/voiceStateUpdate.js';
 import { handleInviteCreate } from './events/inviteCreate.js';
 import { handleInviteDelete } from './events/inviteDelete.js';
 import {
-  handleChannelCreate,
-  handleChannelDelete,
-  handleChannelUpdate,
-  handleRoleCreate,
-  handleRoleDelete,
-  handleRoleUpdate
+  handleChannelCreate, handleChannelDelete, handleChannelUpdate,
+  handleRoleCreate, handleRoleDelete, handleRoleUpdate
 } from './events/channelEvents.js';
 import { handleGuildBanAdd, handleGuildBanRemove } from './events/guildBan.js';
 
 export function createClient() {
   const client = new Client({
     intents: [
-      GatewayIntentBits.Guilds,
-      GatewayIntentBits.GuildMembers,
-      GatewayIntentBits.GuildMessages,
-      GatewayIntentBits.MessageContent,
-      GatewayIntentBits.GuildModeration,
-      GatewayIntentBits.GuildVoiceStates,
+      GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers,
+      GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent,
+      GatewayIntentBits.GuildModeration, GatewayIntentBits.GuildVoiceStates,
       GatewayIntentBits.GuildInvites
     ],
     partials: [Partials.Message, Partials.Channel, Partials.GuildMember]
   });
 
   client.commands = new Collection();
-  const commandModules = [
-    pingCmd,
-    ajudaCmd,
-    reportarCmd,
-    auroraCmd,
-    ...allModCommands,
-    felizanonovoCmd
-  ];
-
-  for (const mod of commandModules) {
-    if (!mod?.data?.name || typeof mod.execute !== 'function') {
-      throw new TypeError('Módulo de comando inválido: esperado data.name e execute().');
-    }
-    client.commands.set(mod.data.name, mod);
+  for (const command of validateCommandModules()) {
+    client.commands.set(command.data.name, command);
   }
 
   client.once(Events.ClientReady, (c) => {
@@ -88,9 +58,6 @@ export function createClient() {
   client.on(Events.GuildBanAdd, handleGuildBanAdd);
   client.on(Events.GuildBanRemove, handleGuildBanRemove);
 
-  client.on(Events.Error, (err) => {
-    logger.error('client_error', { error: err.message });
-  });
-
+  client.on(Events.Error, (err) => logger.error('client_error', { error: err.message }));
   return client;
 }

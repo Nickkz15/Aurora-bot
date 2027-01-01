@@ -25,6 +25,11 @@ describe('local-first moderation filter', () => {
     assert.equal(localHeuristicCheck('Oi!', { anyMention: true }).decision, 'candidate');
   });
 
+  it('detects restricted leadership tags in both word orders', () => {
+    assert.equal(localHeuristicCheck('Marcação do presidente, por favor.').decision, 'candidate');
+    assert.equal(localHeuristicCheck('Presidente, me marca.').decision, 'candidate');
+  });
+
   it('never turns a local signal into a punishment', () => {
     const result = localHeuristicCheck('Você é um idiota');
     assert.equal(result.decision, 'candidate');
